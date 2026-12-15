@@ -1,7 +1,7 @@
 # People Analytics: Diagnóstico Causal e Sobrevivência (HR Attrition)
 
 ## Visão Geral do Projeto
-Este projeto tem um objetivo claro: **diagnosticar as causas raízes da evasão de talentos e mapear o "porquê" e o "quando" as pessoas saem**, em vez de ser apenas um "oráculo de predição". 
+Este projeto tem um objetivo claro: **diagnosticar as causas raízes da evasão de talentos e mapear o "porquê" e o "quando" as pessoas saem**, em vez de ser apenas um "oráculo de predição".
 
 Em cenários reais de Recursos Humanos, o comportamento humano possui ruídos incalculáveis (fatores pessoais não mapeados em bancos de dados). Dessa forma, construir modelos preditivos "caixa-preta" visando apenas métricas de acurácia mascaradas leva a falhas graves. Essa arquitetura prioriza a **Inferência Causal** e a **Explicabilidade** para direcionar intervenções reais do RH. Aceitemos um *trade-off* consciente: trocar poder preditivo bruto por interpretação estratégica.
 
@@ -28,15 +28,39 @@ O projeto foi ancorado em três pilares analíticos:
 * **Holdout Out-of-Sample (80/20):** Separação estrita de conjuntos de treino e teste.
 * **Ajuste Ciente de Desbalanceamento:** Por focar em diagnóstico e interceptação antecipada, um modelo padrão com *threshold* preditivo de 50% ignoraria as raras evasões reais (entregando Recall zerado e enganando o negócio com ~84% de acurácia). Adotei um **limiar estratégico de 16%** (base rate da empresa), assumindo propositalmente mais alarmes falsos (baixo custo pro RH) para garantir que mais de 50% dos talentos em risco fossem identificados com sucesso (Recall > 50%).
 
+## Principais Resultados
+
+Amostra de 1.470 colaboradores, com taxa de evasão de 16,1%.
+
+| Fator | Hazard ratio | Leitura |
+|---|---:|---|
+| Hora extra | 3,56 | risco instantâneo de saída 3,56x maior |
+| Viagem frequente | 3,10 | risco 3,10x maior que não viajar |
+| Solteiro | 2,59 | risco 2,59x maior que divorciado |
+| Empresas anteriores | 1,18 | +18% de risco por empresa anterior |
+| Satisfação no trabalho | 0,77 | -23% de risco por nível de satisfação |
+| Satisfação com o ambiente | 0,81 | -19% de risco por nível |
+| Equilíbrio vida-trabalho | 0,80 | -20% de risco por nível |
+
+Teste log-rank para hora extra: p < 0,001. Modelo de Cox estratificado validado em holdout 80/20 com C-index de 0,86.
+
+![Curva de Kaplan-Meier por hora extra](results/km_overtime.png)
+
+![Hazard ratios do modelo de Cox](results/cox_forest.png)
+
 ## Tecnologias
 * **Linguagem:** R
 * **Dependências Principais:** `tidyverse`, `survival`, `survminer`, `bnlearn`, `caret`.
 
 ## Instruções de Reprodução
-1. Clone o repositório.
-2. Posicione o arquivo `WA_Fn-UseC_-HR-Employee-Attrition.csv` na raiz do diretório.
-3. Instale as bibliotecas requeridas executando:
+1. Clone o repositório: `git clone https://github.com/Giovani-Ranghiere/Analise-RH.git` e entre na pasta `Analise-RH`.
+2. Instale os pacotes necessários no R:
 ```R
 install.packages(c("readr", "dplyr", "survival", "survminer", "bnlearn", "ggplot2"))
 ```
-4. Execute o arquivo `projeto_analise_hr.R`.
+3. Os dados já estão em `data/WA_Fn-UseC_-HR-Employee-Attrition.csv`.
+4. Execute a partir da raiz do repositório:
+```bash
+Rscript scripts/projeto_analise_hr.R
+```
+5. Os gráficos gerados são salvos em `results/` (`km_global.png`, `km_overtime.png` e `bn_dag.png`).
