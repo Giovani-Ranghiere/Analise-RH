@@ -16,12 +16,13 @@ library(survival)
 library(survminer)
 library(bnlearn)
 library(ggplot2)
+dir.create("results", showWarnings = FALSE)
 
 # ------------------------------------------------------------------------------
 # 2. Importação e Preparação Inicial dos Dados
 # ------------------------------------------------------------------------------
 cat("\n[1/5] Carregando o conjunto de dados...\n")
-df <- read_csv("WA_Fn-UseC_-HR-Employee-Attrition.csv")
+df <- read_csv("data/WA_Fn-UseC_-HR-Employee-Attrition.csv")
 
 # Criar cópia para a Análise de Sobrevivência
 # Evento de interesse: Attrition = Yes (1). Funcionários ativos (No) são censurados (0).
@@ -68,7 +69,7 @@ p_global <- ggsurvplot(
   ylab = "Probabilidade de Sobrevivência S(t)",
   ggtheme = theme_minimal()
 )
-ggsave("km_global.png", plot = p_global$plot, width = 8, height = 6, dpi = 300)
+ggsave("results/km_global.png", plot = p_global$plot, width = 8, height = 6, dpi = 300)
 cat("Gráfico 'km_global.png' salvo com sucesso.\n")
 
 
@@ -97,7 +98,7 @@ p_ot <- ggsurvplot(
   legend.labs = c("Não faz Hora Extra", "Faz Hora Extra"),
   ggtheme = theme_minimal()
 )
-ggsave("km_overtime.png", plot = p_ot$plot, width = 8, height = 6, dpi = 300)
+ggsave("results/km_overtime.png", plot = p_ot$plot, width = 8, height = 6, dpi = 300)
 cat("Gráfico 'km_overtime.png' salvo com sucesso.\n")
 
 
@@ -250,7 +251,7 @@ dag <- hc(df_bn, whitelist = wl)
 print(dag)
 
 # Salvar o Gráfico da DAG em PNG
-png("bn_dag.png", width = 1000, height = 800, res = 120)
+png("results/bn_dag.png", width = 1000, height = 800, res = 120)
 plot(dag, main = "Rede Bayesiana de Attrition (com Priors de Literatura)")
 dev.off()
 cat("Gráfico 'bn_dag.png' salvo com sucesso.\n")
